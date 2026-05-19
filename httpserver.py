@@ -25,13 +25,24 @@ while True:
     request = client_connection.recv(1024).decode()
     print(request)
 
-    # Get the content of htdocs/index.html
-    fin = open('htdocs/index.html')
-    content = fin.read()
-    fin.close()
+    # Parse HTTP headers
+    headers = request.split('\n')
+    filename = headers[0].split()[1]
+
+    # Get the content of the file
+    if filename == '/':
+        filename = '/index.html'
+    try: 
+        fin = open('htdocs' + filename)
+        content = fin.read()
+        fin.close()
 
     # Send HTTP response
-    response = 'HTTP/1.0 200 OK\n\n' + content
+        response = 'HTTP/1.0 200 OK\n\n' + content
+    except FileNotFoundError:
+        # Si pide el favicon u otra cosa que no existe, respondemos 404
+        print(f"Archivo no encontrado: {filename} (Enviando 404)")
+        response = 'HTTP/1.0 404 NOT FOUND\n\n<h1>404 El archivo no existe</h1>'
     client_connection.sendall(response.encode())
     client_connection.close()
 
